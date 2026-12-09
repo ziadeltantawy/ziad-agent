@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<title>مساعدي</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مساعدي">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  :root{--bg:#0f1115;--card:#171a21;--line:#262b35;--txt:#eef1f6;--dim:#98a2b3;--acc:#3b82f6;--me:#1d4ed8;--ai:#1c2230;--rec:#dc2626}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:6px;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  header h1{font-size:16px;margin:0;flex:1}
+  button{font:inherit;color:var(--txt);background:var(--ai);border:1px solid var(--line);border-radius:12px;padding:9px 12px;cursor:pointer}
+  button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+  button.rec{background:var(--rec);border-color:var(--rec);color:#fff}
+  #chat{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+  .row{display:flex;flex-direction:column;max-width:88%}
+  .row.me{align-self:flex-start;align-items:flex-start}
+  .row.ai{align-self:flex-end;align-items:flex-end}
+  .msg{padding:11px 13px;border-radius:16px;line-height:1.7;white-space:pre-wrap;word-wrap:break-word;font-size:15px}
+  .me .msg{background:var(--me)}
+  .ai .msg{background:var(--ai);border:1px solid var(--line)}
+  .err{align-self:center;background:#3b1d1d;border:1px solid #7f1d1d;color:#fecaca;font-size:13px;padding:10px 12px;border-radius:12px;max-width:92%}
+  .tools{display:flex;gap:8px;margin-top:4px}
+  .mini{font-size:12px;padding:5px 10px;border-radius:10px;opacity:.85}
+  .tools span.mini{background:var(--ai);border:1px solid var(--line);display:inline-block;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  pre{background:#0a0c11;border:1px solid var(--line);border-radius:12px;padding:10px;overflow-x:auto;direction:ltr;text-align:left;font-size:13px;margin:8px 0 0}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  footer{padding:10px 12px;background:var(--card);border-top:1px solid var(--line);display:flex;gap:8px;align-items:flex-end;position:sticky;bottom:0}
+  textarea{flex:1;resize:none;max-height:120px;min-height:46px;padding:12px;border-radius:14px;border:1px solid var(--line);background:#0c0e13;color:var(--txt);font:inherit;font-size:15px}
+  #settings{padding:14px;background:var(--card);border-bottom:1px solid var(--line);display:none;gap:10px;flex-direction:column}
+  #settings label{font-size:12px;color:var(--dim);margin-top:4px}
+  #settings input,#settings select{width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);background:#0c0e13;color:var(--txt);font:inherit;font-size:14px}
+  .hint{font-size:12px;color:var(--dim);line-height:1.6}
+  .typing{align-self:flex-end;color:var(--dim);font-size:13px;padding:6px 10px}
+  .err summary{cursor:pointer;font-size:12px;opacity:.85;margin-top:5px}
+  .err .rawerr{font-size:11px;opacity:.7;margin-top:4px;word-break:break-word;direction:ltr;text-align:left}
+  a{color:#7fb0ff}
+  #btnInstall{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600;padding:8px 11px;font-size:14px}
+  @media (max-width:380px){header{padding:8px 10px;gap:5px}header h1{font-size:15px}header button{padding:7px 9px;font-size:13px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>مساعدي</h1>
+  <button id="btnInstall" hidden>ثبّت</button>
+  <button id="btnNew">جديد</button>
+  <button id="btnSet">⚙︎ إعدادات</button>
+</header>
+
+<div id="settings">
+  <input id="key" type="hidden">
+  <label for="engine">محرك الصوت</label>
+  <select id="engine">
+    <option value="device">صوت الموبايل (مجاني)</option>
+    <option value="gemini">صوت Gemini (أحلى، محدود يومياً)</option>
+  </select>
+  <div class="hint">صوت الموبايل مجاني ومش بيتحسب من حد. صوت Gemini أحلى بس عنده حد يومي.</div>
+  <label for="voice">الصوت</label>
+  <select id="voice">
+    <option value="Achernar">Achernar</option><option value="Achird">Achird</option><option value="Algenib">Algenib</option><option value="Algieba">Algieba</option><option value="Alnilam">Alnilam</option><option value="Aoede">Aoede</option><option value="Autonoe">Autonoe</option><option value="Callirrhoe">Callirrhoe</option><option value="Charon">Charon</option><option value="Despina">Despina</option><option value="Enceladus">Enceladus</option><option value="Erinome">Erinome</option><option value="Fenrir">Fenrir</option><option value="Gacrux">Gacrux</option><option value="Iapetus">Iapetus</option><option value="Kore">Kore</option><option value="Laomedeia">Laomedeia</option><option value="Leda">Leda</option><option value="Orus">Orus</option><option value="Puck">Puck</option><option value="Pulcherrima">Pulcherrima</option><option value="Rasalgethi">Rasalgethi</option><option value="Sadachbia">Sadachbia</option><option value="Sadaltager">Sadaltager</option><option value="Schedar">Schedar</option><option value="Sulafat">Sulafat</option><option value="Umbriel">Umbriel</option><option value="Vindemiatrix">Vindemiatrix</option><option value="Zephyr">Zephyr</option><option value="Zubenelgenubi">Zubenelgenubi</option>
+  </select>
+  <div class="hint">تقدر تغيّر الصوت في أي وقت، واختيارك بيتحفظ على تليفونك.</div>
+  <label for="dialect">اللهجة المطلوبة في الصوت</label>
+  <input id="dialect" type="text" placeholder="مثال: مصري عامي">
+  <label for="mood">المزاج والطابع</label>
+  <select id="mood">
+    <option value="طبيعي وودود">طبيعي وودود</option>
+    <option value="بيهزر وبيضحك">بيهزر وبيضحك</option>
+    <option value="زعلان ومتضايق">زعلان ومتضايق</option>
+    <option value="متحمس وحماسي">متحمس وحماسي</option>
+    <option value="هادي ومطمن">هادي ومطمن</option>
+    <option value="جاد ومختصر">جاد ومختصر</option>
+  </select>
+  <div class="hint">مش محتاج أي مفتاح. الموديلات: دردشة gemini-3.5-flash-lite، صوت gemini-3.8-flash-tts، سماع gemini-3.5-transcribe.</div>
+  <button class="primary" id="btnSave">حفظ</button>
+</div>
+
+<div id="chat"></div>
+
+<footer>
+  <textarea id="input" rows="1" placeholder="اكتب أو دوس المايك واتكلم..."></textarea>
+  <button id="btnMic" title="اتكلم">🎤</button>
+  <button class="primary" id="btnSend">إرسال</button>
+</footer>
+
+<script>
+(function(){
+  const LS={key:'agent.key',voice:'agent.voice',dialect:'agent.dialect',mood:'agent.mood',hist:'agent.hist',engine:'agent.engine'};
+  const CHAT_MODEL='gemini-3.5-flash-lite';
+  const TTS_MODEL='gemini-3.8-flash-tts';
+  const STT_MODEL='gemini-3.5-transcribe';
+  const API='https://ziad-gemini-proxy.engziadeltantawy550.workers.dev/?m=';
+  const mood=()=>localStorage.getItem(LS.mood)||'طبيعي وودود';
+  const SYSTEM='انت مساعد شخصي بتكلم المستخدم بالمصري، وطبعك دلوقتي: '+mood()+'. عندك إحساس ومشاعر: بتهزر لما الجو يسمح، وبتزعل لو المستخدم زعّلك، وبتحمس معاه. '+
+    'جاوب باختصار ووضوح. لو الطلب ناقص اسأل سؤال واحد. لو حد طلب منك تفتح موقع أو تسجل دخول أو تعمل أي حاجة على موقع، قوله إنك بتقدر تبحث في النت وتجاوب بس، ومش بتفتح مواقع ولا بتسجل دخول. لو طلب منك كود اكتبه كامل بين علامات ```. افتكر تفضيلات المستخدم اللي قالها قبل كده واستخدمها.';
+
+  const chat=document.getElementById('chat');
+  const input=document.getElementById('input');
+  const settings=document.getElementById('settings');
+  const keyEl=document.getElementById('key');
+  const voiceEl=document.getElementById('voice');
+  const engineEl=document.getElementById('engine');
+  const dialectEl=document.getElementById('dialect');
+  const moodEl=document.getElementById('mood');
+
+  let history = JSON.parse(localStorage.getItem(LS.hist)||'[]');
+  let recorder=null, chunks=[], recording=false, lastAudioUrl=null;
+
+  let player=null, unlocked=false, lastPlayOk=true;
+  function getPlayer(){
+    if(!player){ player=new Audio(); player.preload='auto'; player.setAttribute('playsinline',''); player.setAttribute('webkit-playsinline',''); }
+    return player;
+  }
+  const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+  function unlockAudio(){
+    try{
+      const p=getPlayer();
+      if(unlocked) return;
+      p.src=SILENT;
+      const pr=p.play();
+      if(pr&&pr.then){ pr.then(()=>{ unlocked=true; }).catch(()=>{}); } else { unlocked=true; }
+    }catch(e){}
+  }
+  function playUrl(url){
+    const p=getPlayer();
+    p.src=url;
+    const pr=p.play();
+    return (pr&&pr.catch)?pr:Promise.resolve();
+  }
+  function audioNotice(url, retry){
+    const row=el('div','row ai');
+    const b=el('button','mini', url ? 'الصوت مش اتشغّل — اضغط هنا تسمعه' : 'الصوت مجاش — اضغط تحاول تاني');
+    b.onclick=()=>{
+      b.remove();
+      if(url){ playUrl(url).catch(()=>{}); }
+      else if(retry){ retry(); }
+    };
+    row.appendChild(b); chat.appendChild(row); scroll();
+  }
+
+  keyEl.value=localStorage.getItem(LS.key)||'';
+  engineEl.value=localStorage.getItem(LS.engine)||'device';
+  voiceEl.value=localStorage.getItem(LS.voice)||'Kore';
+  if(!voiceEl.value) voiceEl.value='Kore';
+  dialectEl.value=localStorage.getItem(LS.dialect)||'مصري عامي';
+  moodEl.value=localStorage.getItem(LS.mood)||'طبيعي وودود';
+
+  const key=()=>localStorage.getItem(LS.key)||'';
+
+  function saveSettings(){
+    localStorage.setItem(LS.key,keyEl.value.trim());
+    localStorage.setItem(LS.engine,engineEl.value);
+    localStorage.setItem(LS.voice,voiceEl.value);
+    localStorage.setItem(LS.dialect,dialectEl.value.trim());
+    localStorage.setItem(LS.mood,moodEl.value);
+    settings.style.display='none';
+  }
+  const persist=()=>localStorage.setItem(LS.hist,JSON.stringify(history.slice(-60)));
+
+  function el(tag,cls,txt){const d=document.createElement(tag); if(cls)d.className=cls; if(txt!=null)d.textContent=txt; return d;}
+  function scroll(){chat.scrollTop=chat.scrollHeight;}
+
+  function addMsg(role,text,audioUrl){
+    const row=el('div','row '+(role==='user'?'me':'ai'));
+    const bubble=el('div','msg');
+    const codeRe=/```([\s\S]*?)```/g;
+    let last=0,m,hasCode=false;
+    while((m=codeRe.exec(text))){
+      hasCode=true;
+      if(m.index>last) bubble.appendChild(document.createTextNode(text.slice(last,m.index)));
+      const pre=el('pre'); const code=el('code',null,m[1].trim()); pre.appendChild(code); bubble.appendChild(pre);
+      last=m.index+m[0].length;
+    }
+    if(last<text.length) bubble.appendChild(document.createTextNode(text.slice(last)));
+    if(!hasCode) bubble.textContent=text;
+    row.appendChild(bubble);
+    const tools=el('div','tools');
+    if(audioUrl){
+      const b=el('button','mini','🔊 اسمع');
+      b.onclick=()=>{ if(audioUrl==='device'){ speakDevice(text); } else { playUrl(audioUrl).catch(()=>{ audioNotice(audioUrl); }); } };
+      tools.appendChild(b);
+    }
+    if(hasCode){
+      const c=el('button','mini','نسخ الكود');
+      c.onclick=async()=>{
+        const code=bubble.querySelector('code').textContent;
+        try{ await navigator.clipboard.writeText(code); c.textContent='اتنسخ'; }
+        catch(e){ c.textContent='مش قادر أنسخ'; }
+      };
+      tools.appendChild(c);
+    }
+    if(tools.children.length) row.appendChild(tools);
+    chat.appendChild(row); scroll();
+    return bubble;
+  }
+  function err(text, detail){
+    const d=el('div','err',text);
+    if(detail){
+      const det=document.createElement('details');
+      const sum=document.createElement('summary'); sum.textContent='التفاصيل';
+      const pre=el('div','rawerr',detail);
+      det.appendChild(sum); det.appendChild(pre); d.appendChild(det);
+    }
+    chat.appendChild(d); scroll();
+  }
+  function render(){
+    chat.innerHTML='';
+    if(!history.length){ addMsg('model','أهلاً يا هندسة. اكتب أو اتكلم وأنا معاك.'); return; }
+    history.forEach(m=>addMsg(m.role==='user'?'user':'model',m.text,m.audio));
+  }
+
+  function arabicErr(status, model){
+    const voice=/tts|transcribe/i.test(model||'');
+    if(status===429) return voice ? 'الحد اليومي بتاع الصوت خلص، هيرجع بكرة الصبح' : 'الحد اليومي خلص، جرب بكرة';
+    if(status===401||status===403) return 'المفتاح مش شغال، راجع الإعدادات';
+    if(status===400) return 'الطلب مش مفهوم، جرب تاني';
+    if(status>=500) return 'السيرفر تعبان شوية، جرب تاني';
+    return 'حصلت مشكلة، جرب تاني';
+  }
+
+  async function callModel(model, body){
+    const res=await fetch(API+encodeURIComponent(model),{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(body)
+    });
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok){
+      const raw=(data&&data.error&&data.error.message)||('HTTP '+res.status);
+      try{ console.warn('[gemini]',res.status,model,raw); }catch(e){}
+      const e=new Error(arabicErr(res.status,model));
+      e.raw=raw; e.status=res.status;
+      throw e;
+    }
+    return data;
+  }
+  const firstText=d=>{
+    const p=d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts||[];
+    return p.map(x=>x.text||'').join('').trim();
+  };
+
+  async function speak(text){
+    try{
+      const dialect=localStorage.getItem(LS.dialect)||'مصري عامي';
+      const data=await callModel(TTS_MODEL,{
+        contents:[{parts:[{text:'اقرأ بصوت طبيعي جداً بلهجة '+dialect+' وبطابع '+mood()+'، كأنك بتتكلم مع صاحبك:\n'+text}]}],
+        generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:localStorage.getItem(LS.voice)||'Kore'}}}}
+      });
+      const part=data.candidates[0].content.parts.find(p=>p.inlineData);
+      if(!part) return null;
+      const bin=atob(part.inlineData.data);
+      const bytes=new Uint8Array(bin.length);
+      for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+      const mime=part.inlineData.mimeType||'audio/wav';
+      const blob=new Blob([bytes],{type:mime});
+      const url=URL.createObjectURL(blob);
+      lastAudioUrl=url;
+      try{ await playUrl(url); lastPlayOk=true; }catch(e){ lastPlayOk=false; }
+      return url;
+    }catch(e){ err(e.message||'الصوت مش شغال، جرب تاني', e.raw); return null; }
+  }
+
+  const engine=()=>localStorage.getItem(LS.engine)||'device';
+  let noArNotified=false;
+  async function speakDevice(text){
+    if(!('speechSynthesis' in window)) return {ok:false, reason:'nosupport'};
+    let vs=[];
+    try{ vs=window.speechSynthesis.getVoices()||[]; }catch(e){ vs=[]; }
+    if(!vs.length){
+      await new Promise(r=>{ let done=false; const f=()=>{ if(done) return; done=true; r(); }; try{ window.speechSynthesis.onvoiceschanged=f; }catch(e){} setTimeout(f,700); });
+      try{ vs=window.speechSynthesis.getVoices()||[]; }catch(e){ vs=[]; }
+    }
+    const ar=vs.find(v=>/^ar[-_]?eg/i.test(v.lang||''))||vs.find(v=>/^ar/i.test(v.lang||''));
+    if(!ar) return {ok:false, reason:'noar'};
+    try{
+      const u=new SpeechSynthesisUtterance(text);
+      u.lang=ar.lang||'ar-EG';
+      try{ u.voice=ar; }catch(e){}
+      u.rate=1;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+      return {ok:true, lang:u.lang};
+    }catch(e){ return {ok:false, reason:'fail'}; }
+  }
+
+  async function deliverAudio(answer, row){
+    if(engine()==='device'){
+      const d=await speakDevice(answer);
+      if(d.ok){
+        const tools=el('div','tools');
+        const b=el('button','mini','🔊 اسمع');
+        b.onclick=()=>{ speakDevice(answer); };
+        tools.appendChild(b); row.appendChild(tools); scroll();
+        return 'device';
+      }
+      if(d.reason==='noar'&&!noArNotified){
+        noArNotified=true;
+        const n=el('div','hint','مفيش صوت عربي على الجهاز ده، فهستعمل صوت Gemini.');
+        chat.appendChild(n); scroll();
+      }
+    }
+    const url=await speak(answer);
+    if(url){
+      if(lastPlayOk){
+        const tools=el('div','tools');
+        const b=el('button','mini','🔊 اسمع');
+        b.onclick=()=>{ playUrl(url).catch(()=>{ audioNotice(url); }); };
+        tools.appendChild(b); row.appendChild(tools); scroll();
+      } else { audioNotice(url); }
+    } else {
+      audioNotice(null, ()=>{ speak(answer).then(u=>{ if(u){ const m=history[history.length-1]; if(m){ m.audio=u; persist(); } } }); });
+    }
+    return url;
+  }
+
+  function addGrounding(data){
+    try{
+      const cand=data&&data.candidates&&data.candidates[0];
+      const gm=(cand&&cand.groundingMetadata)||(data&&data.groundingMetadata);
+      if(!gm) return;
+      const qs=gm.webSearchQueries||[];
+      const chunks=gm.groundingChunks||[];
+      const doms=[];
+      for(const c of chunks){
+        const u=c&&c.web&&c.web.uri;
+        if(!u) continue;
+        try{ const h=new URL(u).hostname.replace(/^www\./,''); if(h&&doms.indexOf(h)<0) doms.push(h); }catch(e){}
+      }
+      if(!qs.length&&!doms.length) return;
+      const row=el('div','row ai');
+      const wrap=el('div','tools');
+      wrap.appendChild(el('span','mini','بحث في النت'));
+      doms.slice(0,4).forEach(h=>wrap.appendChild(el('span','mini',h)));
+      row.appendChild(wrap); chat.appendChild(row); scroll();
+    }catch(e){}
+  }
+
+  async function ask(text){
+    history.push({role:'user',text}); persist();
+    addMsg('user',text);
+    const t=el('div','typing','بيكتب...'); chat.appendChild(t); scroll();
+    try{
+      const contents=history.slice(-20).map(m=>({role:m.role==='user'?'user':'model',parts:[{text:m.text}]}));
+      const data=await callModel(CHAT_MODEL,{system_instruction:{parts:[{text:SYSTEM}]},contents});
+      t.remove();
+      const answer=firstText(data)||'مفيش رد.';
+      const bubble=addMsg('model',answer,null);
+      const row=bubble.parentElement;
+      const audio=await deliverAudio(answer,row);
+      history.push({role:'model',text:answer,audio}); persist();
+      addGrounding(data);
+    }catch(e){ t.remove(); err(e.message||'حصلت مشكلة، جرب تاني', e.raw); }
+  }
+
+  function wavFromBuffer(buf){
+    const ch=buf.numberOfChannels>1?1:buf.numberOfChannels;
+    const sr=buf.sampleRate;
+    const data=buf.getChannelData(0);
+    const out=new DataView(new ArrayBuffer(44+data.length*2));
+    const w=(o,s)=>{for(let i=0;i<s.length;i++)out.setUint8(o+i,s.charCodeAt(i));};
+    w(0,'RIFF'); out.setUint32(4,36+data.length*2,true); w(8,'WAVE'); w(12,'fmt ');
+    out.setUint32(16,16,true); out.setUint16(20,1,true); out.setUint16(22,ch,true);
+    out.setUint32(24,sr,true); out.setUint32(28,sr*ch*2,true); out.setUint16(32,ch*2,true);
+    out.setUint16(34,16,true); w(36,'data'); out.setUint32(40,data.length*2,true);
+    let o=44;
+    for(let i=0;i<data.length;i++){ let s=Math.max(-1,Math.min(1,data[i])); out.setInt16(o,s<0?s*0x8000:s*0x7FFF,true); o+=2; }
+    return new Blob([out.buffer],{type:'audio/wav'});
+  }
+  function b64(blob){
+    return new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.readAsDataURL(blob); });
+  }
+
+  async function toggleMic(){
+    if(recording){ recorder.stop(); return; }
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ err('المتصفح مش سامح بالمايك. لو الملف مفتوح من الموبايل، ارفعه على لينك https.'); return; }
+    try{
+      const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      recorder=new MediaRecorder(stream); chunks=[];
+      recorder.ondataavailable=e=>chunks.push(e.data);
+      recorder.onstop=async()=>{
+        recording=false; document.getElementById('btnMic').classList.remove('rec');
+        stream.getTracks().forEach(t=>t.stop());
+        const blob=new Blob(chunks,{type:chunks[0]?chunks[0].type:'audio/webm'});
+        const t=el('div','typing','بسمعك...'); chat.appendChild(t); scroll();
+        try{
+          const buf=await new AudioContext().decodeAudioData(await blob.arrayBuffer());
+          const wav=wavFromBuffer(buf);
+          const data=await callModel(STT_MODEL,{contents:[{parts:[{text:'اكتب اللي اتقال بالحرف بنفس اللغة.'},{inlineData:{mimeType:'audio/wav',data:await b64(wav)}}]}]});
+          t.remove();
+          const text=(firstText(data)||'').trim();
+          if(!text){ err('مسمعتش حاجة، جرب تاني.'); return; }
+          input.value=text;
+          ask(text);
+        }catch(e){ t.remove(); err(e.message||'السمع مش شغال، جرب تاني', e.raw); }
+      };
+      recorder.start(); recording=true; document.getElementById('btnMic').classList.add('rec');
+    }catch(e){ err('مش قادر أفتح المايك: '+e.message); }
+  }
+
+  document.getElementById('btnSend').onclick=()=>{ unlockAudio(); const t=input.value.trim(); if(!t) return; input.value=''; input.style.height='auto'; ask(t); };
+  document.getElementById('btnMic').onclick=()=>{ unlockAudio(); toggleMic(); };
+  document.getElementById('btnSet').onclick=()=>{ settings.style.display=settings.style.display==='flex'?'none':'flex'; };
+  document.getElementById('btnSave').onclick=saveSettings;
+  document.getElementById('btnNew').onclick=()=>{ history=[]; persist(); render(); };
+  input.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); document.getElementById('btnSend').click(); } });
+  input.addEventListener('input',()=>{ input.style.height='auto'; input.style.height=Math.min(input.scrollHeight,120)+'px'; });
+  render();
+  const btnInstall=document.getElementById('btnInstall');
+  let installEvt=null;
+  const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(standalone()) btnInstall.hidden=true;
+  window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); installEvt=e; if(!standalone()) btnInstall.hidden=false; });
+  btnInstall.onclick=async()=>{ try{ if(installEvt){ installEvt.prompt(); await installEvt.userChoice.catch(()=>{}); } }catch(e){} installEvt=null; btnInstall.hidden=true; };
+  window.addEventListener('appinstalled',()=>{ btnInstall.hidden=true; installEvt=null; });
+  if('serviceWorker' in navigator){ window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
+})();
+</script>
+</body>
+</html>
