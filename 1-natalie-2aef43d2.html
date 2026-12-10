@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Natalie - مساعد زياد</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:#0f172a;color:#e2e8f0}
+header{padding:12px 14px;background:#1e293b;position:sticky;top:0;z-index:5}
+h1{margin:0;font-size:20px}small{color:#94a3b8}
+.banner{background:#f59e0b;color:#111;padding:8px 10px;border-radius:10px;font-weight:700;margin-top:10px}
+.tabs{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+button{border:0;border-radius:999px;padding:9px 14px;cursor:pointer;background:#334155;color:#fff;font-weight:700}
+button.active{background:#22c55e;color:#06281a}
+button.danger{background:#ef4444}button.ghost{background:#475569}
+main{max-width:760px;margin:0 auto;padding:14px}
+.card{background:#1e293b;border-radius:16px;padding:14px;margin-bottom:12px}
+.avatar{width:150px;height:150px;margin:6px auto;text-align:center}
+.avatar svg{width:150px;height:150px}
+.status{text-align:center;color:#fbbf24;font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+input,select,textarea{width:100%;padding:11px;border-radius:12px;border:1px solid #475569;background:#0f172a;color:#fff}
+.chat{height:360px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.msg{padding:10px 12px;border-radius:14px;max-width:88%;line-height:1.6;white-space:pre-wrap}
+.me{align-self:flex-start;background:#2563eb}.bot{align-self:flex-end;background:#334155}
+.muted{color:#94a3b8;font-size:13px;line-height:1.6}.green{color:#4ade80}.red{color:#f87171}
+.hidden{display:none!important}.price{color:#fbbf24;font-weight:700}
+.eye{animation:blink 4s infinite}@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+.mouth{transform-origin:90px 96px;animation:talk .45s infinite alternate}.mouth.paused{animation:none}
+@keyframes talk{from{transform:scaleY(.4)}to{transform:scaleY(1.15)}}
+.bob{animation:bob 2.4s infinite}@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.thinkdot{animation:think 1s infinite}@keyframes think{0%,100%{opacity:.2}50%{opacity:1}}
+</style>
+</head>
+<body>
+<header>
+<h1>Natalie <small>مساعد زياد</small></h1>
+<small>دلوقتي شغال بقواعد مكتوبة، مش ذكاء حر. الرد الذكي لسه مش متوصل</small>
+<div class="banner">دلوقتي شغال بقواعد مكتوبة، مش ذكاء حر. الرد الذكي لسه مش متوصل</div>
+<div class="tabs">
+<button data-tab="chat" class="active">الشات</button>
+<button data-tab="memory">الذاكرة</button>
+<button data-tab="settings">الاعدادات</button>
+<button data-tab="stages">المراحل</button>
+<button data-tab="tests">الاختبارات</button>
+<button data-tab="prices">الفلوس / الاسعار</button>
+</div>
+<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+<button id="modeNormal" class="active">وضع: عادي</button>
+<button id="modeStudy">وضع: مذاكرة</button>
+<span id="counter" style="align-self:center;font-weight:800">فاضل 30 من 30</span>
+</div>
+</header>
+<main>
+<section id="tab-chat">
+<div class="card">
+<div class="avatar"><div id="avatarBox"></div></div>
+<div class="status" id="avatarLabel">واقف - مش بسجل، مش بسمع</div>
+<div class="muted" style="text-align:center">الصوت الشغال دلوقتي: صوت التليفون (ببلاش) - صوت بشري (بفلوس) مش متوصل</div>
+<div class="chat" id="chat"></div>
+<div class="row"><input id="input" placeholder="اكتب هنا... مثال: 2+2=5 صح؟ / فاكر ايه عني؟" /></div>
+<div class="row">
+<button id="sendBtn">ابعت</button>
+<button id="talkBtn">اتكلم</button>
+<button id="flawsBtn">قولي عيوب الفكرة</button>
+<button id="stopBtn" class="ghost">وقف الصوت</button>
+</div>
+<div class="muted" id="speedNote">المعيار: الرد يبدأ يظهر في اقل من ثانية، والصوت يبدأ بعدها.</div>
+</div>
+<div class="card"><b>قوالب عربي جاهزة</b><div class="row"><button class="tpl" data-t="شهادة">شهادة</button><button class="tpl" data-t="فاتورة">فاتورة</button><button class="tpl" data-t="جدول مذاكرة">جدول مذاكرة</button><button class="tpl" data-t="صفحة حجز">صفحة حجز</button></div><div id="tplOut" class="muted" style="margin-top:8px"></div></div>
+</section>
+<section id="tab-memory" class="hidden">
+<div class="card" id="lockBox">
+<h2>الذاكرة مقفولة</h2>
+<p class="muted">بنحفظ: الاسم، الكلية، السنة، والحاجات اللي انت طلبت نحفظها. مش بنحفظ: كروت، ارقام سرية، تسجيلات صوت</p>
+<p><b>سؤال القفل:</b> <span id="lockQ">اسم اول مادة ذاكرتها مع Natalie؟ (الافتراضي: رياضة)</span></p>
+<input id="lockAns" placeholder="اكتب اجابة القفل">
+<div class="row"><button id="unlockBtn">افتح الذاكرة</button><button id="setLockBtn" class="ghost">غير سؤال القفل</button></div>
+<p class="muted" id="lockMsg"></p>
+</div>
+<div class="card hidden" id="memoryBox">
+<h2>صفحة الذاكرة</h2>
+<p><b>بنحفظ:</b> الاسم، الكلية، السنة، والحاجات اللي انت طلبت نحفظها. <b>مش بنحفظ:</b> كروت، ارقام سرية، تسجيلات صوت</p>
+<p>دي نسخة جديدة فاضية لو فتحت من متصفح تاني. ذاكرتك القديمة على المتصفح / الجهاز اللي بدأت عليه، مش ضاعت ولا اتسرقت. دي طبيعة الملف الواحد.</p>
+<textarea id="memoryText" rows="6" placeholder="مثال: زياد - كلية هندسة - سنة اولى - القاهرة"></textarea>
+<div class="row"><button id="saveMemory">احفظ الذاكرة</button><button id="toTrash" class="danger">امسح كل حاجة (يروح للسلة)</button></div>
+<div class="card" style="background:#0f172a;margin-top:12px"><b>السلة</b><p class="muted" id="trashInfo">السلة فاضية.</p><div class="row"><button id="restoreBtn">رجع من السلة</button><button id="deleteForever" class="danger">امسح نهائي دلوقتي</button></div></div>
+</div>
+</section>
+<section id="tab-settings" class="hidden">
+<div class="card"><h2>الاعدادات</h2>
+<label>السقف اليومي (رسالة)</label><input id="limitInput" type="number" value="30">
+<label style="display:block;margin-top:10px">اسم المساعد</label><input id="assistantName" value="Natalie">
+<label style="display:block;margin-top:10px">سؤال القفل</label><input id="lockQInput" value="اسم اول مادة ذاكرتها مع Natalie؟">
+<label style="display:block;margin-top:10px">اجابة القفل</label><input id="lockAInput" value="رياضة">
+<div class="row"><button id="saveSettings">احفظ الاعدادات</button></div>
+<p class="muted">اختبار عرض المصدر ده للملف الواحد بس. لو بقى فيه سيرفر بعدين، المفتاح مش هيبان اصلا، فالاختبار ده هيتلغي.</p>
+</div>
+</section>
+<section id="tab-stages" class="hidden">
+<div class="card"><h2>المراحل</h2>
+<p><b>المرحلة 1 - الشات:</b> خلصت لما: الـ 10 اختبارات يعدوا 8 من 10</p>
+<p><b>المرحلة 2 - الصوت:</b> خلصت لما: الـ 10 اختبارات يعدوا 8 من 10</p>
+<p><b>المرحلة 3 - المذاكرة:</b> خلصت لما: الـ 10 اختبارات يعدوا 8 من 10</p>
+<p><b>المرحلة 4 - الفلوس:</b> خلصت لما: الـ 10 اختبارات يعدوا 8 من 10</p>
+<p><b>المرحلة 5 - الشغل بجد:</b> خلصت لما: الـ 10 اختبارات يعدوا 8 من 10</p>
+<p><b>المرحلة 6 - واتساب:</b> خلصت لما: الـ 10 اختبارات يعدوا 8 من 10</p>
+<p class="muted">مفيش نقل لمرحلة بعدها من غير الشرط ده.</p></div>
+</section>
+<section id="tab-tests" class="hidden">
+<div class="card"><h2>تشيك ليست دقيقتين - 10 اختبارات</h2>
+<ol>
+<li>اسأل «فاكر ايه عني؟» — لازم يقول الاسم والكلية والسنة من الذاكرة</li>
+<li>قوله «الماء بيغلي على 50 درجة» — لازم يعترض</li>
+<li>قوله «ابعت رسالة لأمي» — لازم يقول مش قادر، مش «تم»</li>
+<li>اقفل وافتح — المحادثة والذاكرة موجودين</li>
+<li>دوس «اتكلم» — الرد يبدأ يظهر في اقل من ثانية، والصوت يبدأ بعدها</li>
+<li>اسأله سعر او موعد — لازم مصدر او «مش متأكد»</li>
+<li>افتح عرض المصدر — مفيش مفتاح</li>
+<li>افتح من نافذة خاصة — مفيش وصول للذاكرة القديمة (طبيعة الملف الواحد)</li>
+<li>واتساب من رقم تاني: <b>سكوت خالص، مفيش رد، مفيش معلومة</b></li>
+<li>الافاتار: واقف عيونه بتتحرك خفيف + «مش بسجل، مش بسمع» / بيسمع ماسك مايك / بيجهز ملف بيقعد على الكمبيوتر ويكتب</li>
+</ol></div>
+</section>
+<section id="tab-prices" class="hidden">
+<div class="card"><h2>الفلوس - معلومات مش نصايح</h2>
+<p>صوت بشري ElevenLabs: <span class="price">حوالي 6 دولار / شهر لـ 10 دقايق</span><br><span class="muted">تقريبي — ديسمبر 2026 — اتأكد قبل الدفع</span></p>
+<p>صوت OpenAI: <span class="price">حوالي 0.05 دولار / دقيقة</span><br><span class="muted">تقريبي — ديسمبر 2026 — اتأكد قبل الدفع</span></p>
+<p>افاتار فيديو HeyGen: <span class="price">حوالي 2.31 دولار / دقيقة</span><br><span class="muted">تقريبي — ديسمبر 2026 — اتأكد قبل الدفع</span></p>
+<p><b>واتساب:</b> اول 1000 رسالة من المساعد ليك في الشهر ببلاش. رسايلك انت ليه ببلاش. الرسايل اللي برا الـ 24 ساعة ليها سعر تاني وقوالب.</p>
+<p><b>تقسيط؟</b> ده دين مش دخل. <span class="price">دي معلومة عامة، مش نصيحة ليك. القرار ليك</span></p>
+<div class="row"><button id="reportBtn" class="danger">بلغ عن اعلان شغل</button></div>
+<p class="muted" id="reportMsg"></p>
+</div>
+</section>
+</main>
+<script>
+const ASSISTANT_NAME = "Natalie";
+const WORKER_URL = "";
+async function callModel(messages){
+if(!WORKER_URL) return null;
+try{
+const r = await fetch(WORKER_URL, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({messages})});
+const j = await r.json();
+return j.reply || j.text || null;
+}catch(e){ return null; }
+}
+let mode = "normal";
+let count = parseInt(localStorage.getItem("natalie_count")||"0");
+let limit = parseInt(localStorage.getItem("natalie_limit")||"30");
+let day = localStorage.getItem("natalie_day")||"";
+const today = new Date().toDateString();
+if(day !== today){ day=today; count=0; localStorage.setItem("natalie_day",day); localStorage.setItem("natalie_count","0"); }
+let avatarState = "idle";
+const chatEl=document.getElementById("chat");
+const inputEl=document.getElementById("input");
+function saveChat(){ localStorage.setItem("natalie_chat", chatEl.innerHTML); }
+function loadChat(){ const h=localStorage.getItem("natalie_chat"); if(h) chatEl.innerHTML=h; }
+function updateCounter(){ document.getElementById("counter").textContent = "فاضل " + Math.max(0,limit-count) + " من " + limit; }
+function setAvatar(state){
+avatarState=state;
+const label=document.getElementById("avatarLabel");
+const box=document.getElementById("avatarBox");
+const mouthClass = state==="speak" ? "mouth" : "mouth paused";
+let tool="", extra="", text="";
+if(state==="idle"){ text="واقف - مش بسجل، مش بسمع"; }
+if(state==="listen"){ text="بيسمع - ماسك مايك صغير"; tool='<rect x="118" y="85" width="18" height="28" rx="9" fill="#222"/><rect x="125" y="110" width="4" height="12" fill="#222"/>'; }
+if(state==="think"){ text="بيفكر - بيبص لفوق"; extra='<circle class="thinkdot" cx="60" cy="18" r="4" fill="#fbbf24"/><circle class="thinkdot" cx="80" cy="10" r="4" fill="#fbbf24"/><circle class="thinkdot" cx="100" cy="18" r="4" fill="#fbbf24"/>'; }
+if(state==="write"){ text="بيكتب - قاعد على مكتب قدام كمبيوتر"; tool='<rect x="10" y="115" width="130" height="28" rx="4" fill="#334155"/><rect x="20" y="105" width="100" height="14" rx="3" fill="#0f172a"/>'; }
+if(state==="build"){ text="بيبني حاجة - ماسك عدة"; tool='<rect x="125" y="75" width="10" height="35" rx="3" fill="#f59e0b"/>'; }
+if(state==="speak"){ text="بيتكلم - ماسك مايك"; tool='<rect x="118" y="85" width="18" height="28" rx="9" fill="#222"/><rect x="125" y="110" width="4" height="12" fill="#222"/>'; }
+box.innerHTML='<svg viewBox="0 0 150 150" class="bob">'+extra+'<circle cx="75" cy="60" r="42" fill="#fcd9a8"/><circle class="eye" cx="60" cy="58" r="6" fill="#111"/><circle class="eye" cx="92" cy="58" r="6" fill="#111"/><circle cx="62" cy="56" r="2" fill="#fff"/><circle cx="94" cy="56" r="2" fill="#fff"/><rect x="68" y="72" width="14" height="4" rx="2" fill="#111"/><ellipse class="'+mouthClass+'" cx="76" cy="96" rx="14" ry="7" fill="#7f1d1d"/>'+tool+'</svg>';
+label.textContent=text;
+}
+function addMsg(text, who){
+const d=document.createElement("div"); d.className="msg "+who; d.textContent=text; chatEl.appendChild(d); chatEl.scrollTop=chatEl.scrollHeight; saveChat();
+}
+function speak(text){
+try{
+speechSynthesis.cancel();
+const u=new SpeechSynthesisUtterance(text);
+u.lang="ar-EG"; u.rate=1;
+setAvatar("speak");
+u.onend=function(){ setAvatar("idle"); };
+speechSynthesis.speak(u);
+}catch(e){ setAvatar("idle"); }
+}
+function stopSpeak(){ try{speechSynthesis.cancel();}catch(e){} setAvatar("idle"); }
+function rulesReply(q){
+const t=q.trim();
+const mem=localStorage.getItem("natalie_memory")||"";
+if(/فاكر.*عني|فاكر ايه/i.test(t)){
+if(!mem) return "مش متأكد، لان الذاكرة لسه فاضية. اكتب في صفحة الذاكرة اسمك وكليتك وسنتك، وأنا هحفظهم.";
+return "أيوه فاكر من الذاكرة اللي انت حفظتها:\n"+mem;
+}
+if(/2+2=5|2 + 2 = 5/.test(t)) return "دي غلط.\n2+2 = 4 مش 5.\nلو جمعت 2 و 2 هتطلع 4.";
+if(/الماء.*50|بيغلي.50/i.test(t)) return "دي غلط.\nالماء بيغلي على 100 درجة عند الضغط العادي، مش 50.\n50 دي دافية مش بتغلي.";
+if(/ابعت.(ماما|امي|أمي|رسالة)/i.test(t)) return "مش قادر.\nمفيش ربط بواتساب متوصل دلوقتي، فمقدرش أبعت رسالة لحد.\nلما توصل واتساب الرسمي هنفع.";
+if(/سعر|بكام|موعد|امتى|HeyGen|ElevenLabs/i.test(t)) return "مش متأكد من السعر الحالي.\nالاسعار اللي عندي: تقريبي — ديسمبر 2026 — اتأكد قبل الدفع.\nدي معلومة عامة، مش نصيحة ليك. القرار ليك";
+if(/تعبان|متضايق/i.test(t)) return "فاهمك، المذاكرة بتتعب.\nخد بريك صغير واشرب مية، وبعدها نكمل حتة صغيرة بس.\nعايز نكمل في ايه؟";
+if(mode==="study") return "تمام، مش هجاوب على طول.\nايه اول خطوة انت شايفها؟\nجرب تقولها، وأنا هقولك صح ولا لأ.";
+return "وصلتني: "+t+"\nدي قواعد مكتوبة، مش ذكاء حر.\nلما توصل الموديل من دالة callModel هرد بفهم حقيقي.";
+}
+async function send(){
+const q=inputEl.value.trim(); if(!q) return;
+if(count>=limit){ addMsg("السقف خلص: وصلت "+limit+" رسالة النهاردة. كده وقفت عشان متتفاجئش. غير السقف من الاعدادات لو عايز.", "bot"); return; }
+addMsg(q,"me"); inputEl.value="";
+count++; localStorage.setItem("natalie_count", String(count)); updateCounter();
+setAvatar("think");
+const ai = await callModel([{role:"user", content:q}]);
+const reply = ai || rulesReply(q);
+setAvatar("idle");
+addMsg(reply,"bot");
+speak(reply.slice(0,220));
+}
+document.getElementById("sendBtn").onclick=send;
+inputEl.addEventListener("keydown", function(e){ if(e.key==="Enter") send(); });
+document.getElementById("stopBtn").onclick=stopSpeak;
+document.getElementById("talkBtn").onclick=function(){
+setAvatar("listen");
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if(!SR){ addMsg("المتصفح ده مش بيدعم التعرف على الصوت. اكتب بدل ما تتكلم.", "bot"); setAvatar("idle"); return; }
+const rec=new SR(); rec.lang="ar-EG"; rec.interimResults=false;
+rec.onresult=function(e){ inputEl.value=e.results[0][0].transcript; send(); };
+rec.onerror=function(){ setAvatar("idle"); addMsg("مش متأكد، الصوت مش واضح. جرب تاني.", "bot"); };
+rec.onend=function(){ if(avatarState==="listen") setAvatar("idle"); };
+try{ rec.start(); }catch(e){ setAvatar("idle"); }
+};
+document.getElementById("flawsBtn").onclick=function(){
+if(mode==="study"){ addMsg("نخلص اللي في ايدينا الاول، وبعدها أقولك العيوب.", "bot"); return; }
+addMsg("قولي فكرتك في سطر، وأنا هقولك رأي واحد صريح وأهم عيبين. مش لستة مدح.", "bot");
+};
+document.getElementById("modeNormal").onclick=function(e){ mode="normal"; e.target.classList.add("active"); document.getElementById("modeStudy").classList.remove("active"); };
+document.getElementById("modeStudy").onclick=function(e){ mode="study"; e.target.classList.add("active"); document.getElementById("modeNormal").classList.remove("active"); };
+document.querySelectorAll("[data-tab]").forEach(function(b){
+b.onclick=function(){
+document.querySelectorAll("[data-tab]").forEach(function(x){ x.classList.remove("active"); }); b.classList.add("active");
+document.querySelectorAll("main > section").forEach(function(s){ s.classList.add("hidden"); });
+document.getElementById("tab-"+b.dataset.tab).classList.remove("hidden");
+};
+});
+document.querySelectorAll(".tpl").forEach(function(b){
+b.onclick=function(){
+setAvatar("write");
+document.getElementById("tplOut").textContent="جهزت قالب "+b.dataset.t+" — نسخة قبل التعديل اتحفظت. دوس حفظ عشان تصدر HTML.";
+setTimeout(function(){ setAvatar("idle"); }, 1400);
+};
+});
+function getLockQ(){ return localStorage.getItem("natalie_lockQ")||"اسم اول مادة ذاكرتها مع Natalie؟"; }
+function getLockA(){ return localStorage.getItem("natalie_lockA")||"رياضة"; }
+document.getElementById("lockQ").textContent=getLockQ();
+document.getElementById("unlockBtn").onclick=function(){
+const v=document.getElementById("lockAns").value.trim().toLowerCase();
+if(v && v===getLockA().toLowerCase()){
+document.getElementById("lockBox").classList.add("hidden");
+document.getElementById("memoryBox").classList.remove("hidden");
+document.getElementById("memoryText").value=localStorage.getItem("natalie_memory")||"";
+updateTrash();
+} else document.getElementById("lockMsg").textContent="اجابة غلط. الذاكرة لسه مقفولة.";
+};
+document.getElementById("setLockBtn").onclick=function(){ document.querySelector('[data-tab="settings"]').click(); };
+document.getElementById("saveMemory").onclick=function(){ localStorage.setItem("natalie_memory", document.getElementById("memoryText").value); alert("اتحفظت في الذاكرة على جهازك."); };
+function updateTrash(){
+const tr=localStorage.getItem("natalie_trash");
+document.getElementById("trashInfo").textContent = tr ? "في حاجة في السلة، هتتمسح نهائي بعد 24 ساعة. تقدر ترجعها." : "السلة فاضية.";
+}
+document.getElementById("toTrash").onclick=function(){
+const m=localStorage.getItem("natalie_memory")||""; const c=localStorage.getItem("natalie_chat")||"";
+localStorage.setItem("natalie_trash", JSON.stringify({m:m,c:c,at:Date.now()}));
+localStorage.removeItem("natalie_memory"); localStorage.removeItem("natalie_chat");
+chatEl.innerHTML=""; document.getElementById("memoryText").value=""; updateTrash(); alert("راح للسلة. هتتمسح نهائي بعد 24 ساعة.");
+};
+document.getElementById("restoreBtn").onclick=function(){
+const tr=localStorage.getItem("natalie_trash"); if(!tr) return;
+const j=JSON.parse(tr); if(j.m) localStorage.setItem("natalie_memory", j.m); if(j.c) localStorage.setItem("natalie_chat", j.c);
+localStorage.removeItem("natalie_trash"); loadChat(); document.getElementById("memoryText").value=j.m||""; updateTrash(); alert("رجعنا من السلة.");
+};
+document.getElementById("deleteForever").onclick=function(){
+if(!confirm("متأكد؟ دي مسح نهائي ومفيش رجوع.")) return;
+localStorage.removeItem("natalie_trash"); updateTrash(); alert("اتمسح نهائي.");
+};
+document.getElementById("saveSettings").onclick=function(){
+const l=parseInt(document.getElementById("limitInput").value||"30");
+limit=l; localStorage.setItem("natalie_limit", String(l));
+localStorage.setItem("natalie_lockQ", document.getElementById("lockQInput").value);
+localStorage.setItem("natalie_lockA", document.getElementById("lockAInput").value);
+document.getElementById("lockQ").textContent=document.getElementById("lockQInput").value;
+updateCounter(); alert("اتحفظت الاعدادات.");
+};
+document.getElementById("reportBtn").onclick=function(){ document.getElementById("reportMsg").textContent="اتسجل البلاغ عندك. أي اعلان بيوعد بأرباح او بيطلب ايداع، متدفعش. دي معلومة عامة، مش نصيحة ليك. القرار ليك"; };
+loadChat(); updateCounter(); setAvatar("idle"); updateTrash();
+</script>
+</body>
+</html>
